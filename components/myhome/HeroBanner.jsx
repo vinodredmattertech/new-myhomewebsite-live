@@ -10,7 +10,7 @@ import { registerGsap, ScrollTrigger } from "@/lib/gsapSetup";
 import { mediaUrl } from "@/lib/strapi";
 import HomeBannerLeadPopup from "@/components/myhome/HomeBannerLeadPopup";
 
-const AUTOPLAY_DELAY = 15000;
+const AUTOPLAY_DELAY = 7000;
 
 /**
  * Homepage-only hero banner (used by `pages/index.js`).
