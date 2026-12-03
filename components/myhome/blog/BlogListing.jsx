@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { registerGsap, splitToWords } from "@/lib/gsapSetup";
-import { CalendarDays, Clock, ArrowUpRight, ArrowRight, Check, ChevronDown } from "lucide-react";
+import { CalendarDays, Clock, ArrowUpRight, Check, ChevronDown } from "lucide-react";
 import SectionLabel from "@/components/myhome/SectionLabel";
 import { mediaUrl } from "@/lib/strapi";
 import SectionHeading from "@/components/common/SectionHeading";
@@ -110,103 +110,7 @@ function CategoryTag({ children }) {
   );
 }
 
-/** Large hero article — the left-hand featured card in the design. */
-function FeaturedCard({ blog }) {
-  return (
-    <Link
-      href={blog.href}
-      className="group relative flex flex-col bg-white border-[0.7px] border-[rgba(43,43,43,0.14)]
-                 rounded-[12px] overflow-hidden h-full
-                 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]"
-    >
-      <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#f5f1eb]">
-        {blog.image && (
-          <Image
-            src={blog.image}
-            alt={blog.title}
-            fill
-            unoptimized
-            sizes="(min-width:1024px) 60vw, 100vw"
-            className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-          />
-        )}
-        <div className="absolute top-[16px] left-[16px] lg:top-[1.042vw] lg:left-[1.042vw]">
-          <CategoryTag>{blog.category}</CategoryTag>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-[14px] lg:gap-[0.833vw] px-[24px] lg:px-[1.562vw] py-[26px] lg:py-[1.667vw]">
-        <MetaRow blog={blog} className="text-[12px] lg:text-[0.729vw]" />
-        <h3
-          className="text-[#333] leading-[1.18] tracking-[0.01em]
-                     text-[24px] sm:text-[30px] lg:text-[1.875vw]"
-          style={{ ...HEADING_FONT, fontWeight: 300 }}
-        >
-          {blog.title}
-        </h3>
-        <p
-          className="font-montserrat font-light text-[#555]
-                     text-[14px] lg:text-[0.833vw] leading-[1.7]"
-          style={BODY_FONT}
-        >
-          {blog.excerpt}
-        </p>
-        <span
-          className="mt-[6px] inline-flex items-center gap-[8px] text-[#ef493d]
-                     font-montserrat font-medium text-[14px] lg:text-[0.833vw]"
-          style={BODY_FONT}
-        >
-          Read More
-          <ArrowRight className="w-[16px] h-[16px] transition-transform duration-300 group-hover:translate-x-[4px]" />
-        </span>
-      </div>
-    </Link>
-  );
-}
-
-/** Compact horizontal card used in the "Other Articles" rail. */
-function SideCard({ blog }) {
-  return (
-    <Link
-      href={blog.href}
-      className="group flex items-stretch gap-[16px] lg:gap-[0.937vw]
-                 border-b border-[#ededed] pb-[18px] lg:pb-[1.042vw] last:border-b-0 last:pb-0"
-    >
-      <div className="relative shrink-0 w-[96px] h-[78px] lg:w-[7.29vw] lg:h-[5.2vw] rounded-[8px] overflow-hidden bg-[#f5f1eb]">
-        {blog.image && (
-          <Image
-            src={blog.image}
-            alt={blog.title}
-            fill
-            unoptimized
-            sizes="120px"
-            className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.06]"
-          />
-        )}
-      </div>
-      <div className="flex flex-col justify-center gap-[6px] min-w-0">
-        <span
-          className="font-montserrat font-semibold uppercase tracking-[0.06em] text-[#ef493d]
-                     text-[10px] lg:text-[0.573vw]"
-          style={BODY_FONT}
-        >
-          {blog.category}
-        </span>
-        <h4
-          className="font-montserrat font-medium text-[#333] leading-[1.35]
-                     text-[14px] lg:text-[0.833vw] line-clamp-2
-                     transition-colors duration-300 group-hover:text-[#ef493d]"
-          style={BODY_FONT}
-        >
-          {blog.title}
-        </h4>
-        <MetaRow blog={blog} className="text-[11px] lg:text-[0.625vw]" />
-      </div>
-    </Link>
-  );
-}
-
-/** Standard article card for the grid below the hero. */
+/** Article card used in the blogs grid. */
 function GridCard({ blog }) {
   return (
     <Link
@@ -261,7 +165,6 @@ export default function BlogListing({
   blogs = [],
   heading,
   sectionLabel,
-  otherArticlesHeading,
 }) {
   const BLOGS = blogs.map(normaliseCmsBlog).filter((b) => b.title);
 
@@ -356,11 +259,8 @@ export default function BlogListing({
     setVisibleCount(PAGE_SIZE);
   }, [filter, selectedMonth]);
 
-  const featured = filtered[0] || null;
-  const sideArticles = filtered.slice(1, 4);
-  const rest = filtered.slice(4);
-  const visibleRest = rest.slice(0, visibleCount);
-  const hasMore = visibleCount < rest.length;
+  const visibleBlogs = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
 
   const animateGrid = (callback) => {
     if (!gridRef.current) {
@@ -540,67 +440,34 @@ export default function BlogListing({
             </p>
           ) : (
             <>
-              {/* With a single article there is nothing to list beside it, so
-                  the "Other Articles" rail is dropped and the featured card
-                  takes the full width. */}
-              <div
-                className={`grid grid-cols-1 gap-x-[2.083vw] gap-y-[36px] ${
-                  sideArticles.length > 0 ? "lg:grid-cols-[1fr_24vw]" : ""
-                }`}
-              >
-                {featured && <FeaturedCard blog={featured} />}
-
-                {sideArticles.length > 0 && (
-                  <aside className="flex flex-col">
-                    <h3
-                      className="text-[#333] mb-[20px] lg:mb-[1.302vw] leading-[1.2]
-                                 text-[22px] lg:text-[1.354vw]"
-                      style={{ ...HEADING_FONT, fontWeight: 300 }}
-                    >
-                      {otherArticlesHeading || "Other Articles"}
-                    </h3>
-                    <div className="flex flex-col gap-[18px] lg:gap-[1.042vw]">
-                      {sideArticles.map((b) => (
-                        <SideCard key={b.href + b.title} blog={b} />
-                      ))}
-                    </div>
-                  </aside>
-                )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[20px] gap-y-[24px] md:gap-x-[28px] md:gap-y-[32px] lg:gap-x-[1.562vw] lg:gap-y-[1.562vw]">
+                {visibleBlogs.map((b) => (
+                  <GridCard key={b.href + b.title} blog={b} />
+                ))}
               </div>
 
-              {/* Remaining articles grid */}
-              {rest.length > 0 && (
-                <div className="mt-[44px] md:mt-[56px] lg:mt-[3.125vw]">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[20px] gap-y-[24px] md:gap-x-[28px] md:gap-y-[32px] lg:gap-x-[1.562vw] lg:gap-y-[1.562vw]">
-                    {visibleRest.map((b) => (
-                      <GridCard key={b.href + b.title} blog={b} />
-                    ))}
-                  </div>
-
-                  {rest.length > PAGE_SIZE && (
-                    <div className="mt-[36px] md:mt-[48px] lg:mt-[3.125vw] flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          hasMore
-                            ? setVisibleCount((c) =>
-                                Math.min(c + PAGE_SIZE, rest.length)
-                              )
-                            : setVisibleCount(PAGE_SIZE)
-                        }
-                        className="relative inline-flex items-center justify-center
-                                   border border-[#ef493d]
-                                   w-[200px] h-[52px] md:w-[224px] md:h-[58px] lg:w-[11.666vw] lg:h-[3.020vw]
-                                   text-[#ef493d] hover:bg-[#ef493d] hover:text-white
-                                   font-montserrat font-medium capitalize
-                                   text-[15px] md:text-[16px] lg:text-[0.938vw]
-                                   transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={BODY_FONT}
-                      >
-                        {hasMore ? "View More" : "Show Less"}
-                      </button>
-                    </div>
-                  )}
+              {filtered.length > PAGE_SIZE && (
+                <div className="mt-[36px] md:mt-[48px] lg:mt-[3.125vw] flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      hasMore
+                        ? setVisibleCount((c) =>
+                            Math.min(c + PAGE_SIZE, filtered.length)
+                          )
+                        : setVisibleCount(PAGE_SIZE)
+                    }
+                    className="relative inline-flex items-center justify-center
+                               border border-[#ef493d]
+                               w-[200px] h-[52px] md:w-[224px] md:h-[58px] lg:w-[11.666vw] lg:h-[3.020vw]
+                               text-[#ef493d] hover:bg-[#ef493d] hover:text-white
+                               font-montserrat font-medium capitalize
+                               text-[15px] md:text-[16px] lg:text-[0.938vw]
+                               transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={BODY_FONT}
+                  >
+                    {hasMore ? "View More" : "Show Less"}
+                  </button>
                 </div>
               )}
             </>
