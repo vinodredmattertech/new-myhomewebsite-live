@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import SectionLabel from "@/components/myhome/SectionLabel";
 import { mediaUrl } from "@/lib/strapi";
+import RichText from "@/components/common/RichText";
 import SectionHeading from "@/components/common/SectionHeading";
 
 const HEADING_FONT = {
@@ -85,6 +86,68 @@ function RelatedCard({ blog }) {
         )}
       </div>
     </Link>
+  );
+}
+
+function BlogFaqs({ items }) {
+  const faqs = (Array.isArray(items) ? items : []).filter((item) =>
+    (item?.question || "").trim()
+  );
+  const [openIndex, setOpenIndex] = useState(0);
+  if (!faqs.length) return null;
+
+  return (
+    <section className="mt-[40px] lg:mt-[2.5vw] border-t border-[#ededed] pt-[32px] lg:pt-[1.875vw]">
+      <h2
+        className="text-[#333] leading-[1.2] text-[26px] lg:text-[1.667vw] mb-[8px] lg:mb-[0.625vw]"
+        style={{ ...HEADING_FONT, fontWeight: 300 }}
+      >
+        FAQs
+      </h2>
+      <div className="border-t border-[rgba(85,85,85,0.2)]">
+        {faqs.map((item, index) => {
+          const isOpen = openIndex === index;
+          const panelId = `blog-faq-${item.id || index}`;
+          return (
+            <div key={panelId} className="border-b border-[rgba(85,85,85,0.2)]">
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                className="flex w-full items-start justify-between gap-[16px] text-left py-[18px] lg:py-[1.042vw]"
+              >
+                <span
+                  className={`leading-[1.4] text-[16px] lg:text-[1.042vw] transition-colors duration-300 ${
+                    isOpen ? "text-[#ef493d]" : "text-[#333]"
+                  }`}
+                  style={{ ...HEADING_FONT, fontWeight: 300 }}
+                >
+                  {item.question}
+                </span>
+                <span
+                  className={`shrink-0 inline-flex items-center justify-center rounded-full border font-montserrat font-medium
+                              h-[32px] px-[14px] text-[12px] lg:h-[1.875vw] lg:px-[0.833vw] lg:text-[0.729vw]
+                              ${isOpen ? "border-[#ef493d] text-[#ef493d]" : "border-[#a1a1a1] text-[#6d6d6d]"}`}
+                  style={BODY_FONT}
+                >
+                  {isOpen ? "Close" : "Read"}
+                </span>
+              </button>
+              {isOpen && (
+                <div
+                  id={panelId}
+                  className="font-montserrat text-[#555] leading-[1.7] text-[14px] lg:text-[0.833vw] pb-[18px] lg:pb-[1.042vw] max-w-[680px]"
+                  style={BODY_FONT}
+                >
+                  <RichText>{item.answer}</RichText>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -234,6 +297,8 @@ export default function BlogDetail({ blog, related = [] }) {
                 This article is being written — check back shortly.
               </p>
             )}
+
+            <BlogFaqs items={blog?.faqs} />
 
             {tags.length > 0 && (
               <div className="mt-[36px] lg:mt-[2.083vw] flex flex-wrap items-center gap-[10px] lg:gap-[0.521vw]">
