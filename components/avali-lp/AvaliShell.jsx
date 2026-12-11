@@ -489,38 +489,45 @@ const PAGE_STYLE = `
   }
   .avali-lp section,
   .avali-lp h2 {
-    scroll-margin-top: 100px;
+    scroll-margin-top: 24px;
   }
-  /* Header overlays banner; keep above image but under form card */
+  /* White header ABOVE the banner so the full image shows */
   .avali-lp .header-one,
   .avali-lp .header-one.sticky {
-    position: absolute !important;
-    top: 0;
-    left: 0;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
     width: 100%;
-    z-index: 40;
+    z-index: 100;
+    background: #fff !important;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
   }
-  /* Full-bleed hero tall enough for enquire form */
+  .avali-lp .header-one .header-nav {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  /* Full-bleed hero — show the complete banner image, no crop */
   .avali-lp .avali-hero-banner {
     position: relative;
     width: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow: visible;
     background: #2a241c;
   }
   .avali-lp .avali-hero-banner picture {
     display: block;
     width: 100%;
-    height: 100%;
+    line-height: 0;
   }
   .avali-lp .avali-hero-banner .hero-lcp {
-    width: 100%;
-    height: auto;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
     display: block;
     margin: 0 !important;
-    object-fit: cover;
-    object-position: center top;
+    object-fit: contain !important;
+    object-position: center center;
   }
   .avali-lp .avali-banner-form-overlay {
     position: absolute;
@@ -595,20 +602,16 @@ const PAGE_STYLE = `
   }
   @media (min-width: 768px) {
     .avali-lp .avali-hero-banner {
-      min-height: 640px;
-      height: clamp(640px, 88vh, 860px);
+      min-height: 0;
+      height: auto;
     }
     .avali-lp .avali-hero-banner picture,
     .avali-lp .avali-hero-banner .hero-lcp {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .avali-lp .avali-banner-form-overlay,
-    .avali-lp .avali-banner-form-overlay.d-none,
-    .avali-lp .avali-banner-form-overlay.d-md-flex {
-      display: flex !important;
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
     }
   }
   @media (max-width: 767.98px) {
@@ -623,11 +626,11 @@ const PAGE_STYLE = `
     .avali-lp .avali-hero-banner .hero-lcp,
     .avali-lp .hero-lcp {
       position: relative !important;
-      min-height: 360px;
+      min-height: 0 !important;
       height: auto !important;
       margin-top: 0 !important;
-      object-fit: cover;
-      width: 100%;
+      object-fit: contain !important;
+      width: 100% !important;
     }
     .avali-lp .avali-mobile-banner-form-wrap {
       padding: 16px 12px 8px;
