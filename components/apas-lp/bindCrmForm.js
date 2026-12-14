@@ -117,10 +117,10 @@ export function bindApasCrmForm() {
         if (crmRes.ok && !rejected) {
           setStatus(form, "Thank you! Redirecting…", "success");
           if (isBrochure) {
-            finishBrochureLead(BROCHURE_HREF, BROCHURE_NAME);
+            finishBrochureLead(BROCHURE_HREF, BROCHURE_NAME, "/my-home-apas-lp/thank-you");
             return;
           }
-          window.location.assign(thankYouHref());
+          window.location.assign(thankYouHref("/my-home-apas-lp/thank-you"));
           return;
         }
 

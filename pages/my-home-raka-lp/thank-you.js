@@ -3,6 +3,7 @@ import path from "path";
 import { useCallback } from "react";
 import RakaShell from "../../components/raka-lp/RakaShell";
 import { bindRakaCrmForm } from "../../components/raka-lp/bindCrmForm";
+import { startPendingBrochureDownload } from "@/lib/brochureDownload";
 
 const TITLE = "Luxury Apartments & 3 BHK Flats for Sale in Madinaguda, Miyapur";
 const STYLES = [
@@ -49,6 +50,7 @@ export default function MyHomeRakaThankYou({ html }) {
   const onReady = useCallback(() => {
     bindRakaCrmForm();
     startRakaBrochureDownload();
+    startPendingBrochureDownload();
     const slot = document.querySelector(".raka-lp .fformm");
     if (slot && !slot.querySelector("script")) {
       const form = document.createElement("script");

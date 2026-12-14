@@ -706,7 +706,8 @@ export default function RakaShell({ title, canonical, styles, html, onReady }) {
       <Head>
         <title>{title}</title>
         <meta name="description" content={DESCRIPTION} />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="googlebot" content="noindex, nofollow" />
         <link rel="canonical" href={canonical} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={DESCRIPTION} />

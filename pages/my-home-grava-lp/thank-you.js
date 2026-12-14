@@ -3,6 +3,7 @@ import path from "path";
 import { useCallback } from "react";
 import GravaShell from "../../components/grava-lp/GravaShell";
 import { bindGravaCrmForm } from "../../components/grava-lp/bindCrmForm";
+import { startPendingBrochureDownload } from "@/lib/brochureDownload";
 
 const TITLE = "Thank You | My Home Grava | 4 BHK Ultra Luxury Apartment at Neopolis, Kokapet";
 const STYLES = [
@@ -29,6 +30,7 @@ function loadScript(src) {
 export default function MyHomeGravaThankYou({ html }) {
   const onReady = useCallback(() => {
     bindGravaCrmForm();
+    startPendingBrochureDownload();
     loadScript("/my-home-grava-lp/assets/js/bootstrap.bundle.min.js");
   }, []);
 

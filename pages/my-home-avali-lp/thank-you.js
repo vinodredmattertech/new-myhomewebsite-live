@@ -3,6 +3,7 @@ import path from "path";
 import { useCallback } from "react";
 import AvaliShell from "../../components/avali-lp/AvaliShell";
 import { captureUtm } from "@/lib/utm";
+import { startPendingBrochureDownload } from "@/lib/brochureDownload";
 
 const TITLE = "Thank You | My Home Avali | Luxury Apartments in Gopanpally";
 const STYLES = [
@@ -34,6 +35,7 @@ export default function MyHomeAvaliThankYou({ html }) {
   const onReady = useCallback(() => {
     captureUtm();
     startAvaliBrochureDownload();
+    startPendingBrochureDownload();
   }, []);
 
   return (

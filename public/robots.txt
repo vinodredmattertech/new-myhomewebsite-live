@@ -1,6 +1,14 @@
-User-agent: *		
-Allow: /		
-Disallow: /api/		
-Sitemap: https://www.myhomeconstructions.com/sitemap.xml		
-		
- 
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /my-home-avali-lp
+Disallow: /my-home-udyan-lp
+Disallow: /my-home-grava-lp
+Disallow: /my-home-apas-lp
+Disallow: /my-home-raka-lp
+Disallow: /my-home-akrida-lp
+Disallow: /my-home-99-lp
+Disallow: /my-home-tridasa-lp
+Disallow: /my-home-vipina-lp
+Disallow: /landing-page-admin
+Sitemap: https://www.myhomeconstructions.com/sitemap.xml

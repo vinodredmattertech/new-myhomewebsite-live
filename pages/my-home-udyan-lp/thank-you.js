@@ -3,6 +3,7 @@ import path from "path";
 import { useCallback } from "react";
 import UdyanShell from "../../components/udyan-lp/UdyanShell";
 import { captureUtm } from "@/lib/utm";
+import { startPendingBrochureDownload } from "@/lib/brochureDownload";
 
 const TITLE = "Thank You | My Home Udyan | Apartments in Tellapur";
 const STYLES = [
@@ -35,6 +36,7 @@ export default function MyHomeUdyanThankYou({ html }) {
     // Keep UTM stash if thank-you was opened with campaign params.
     captureUtm();
     startUdyanBrochureDownload();
+    startPendingBrochureDownload();
   }, []);
 
   return (

@@ -3,6 +3,7 @@ import path from "path";
 import { useCallback } from "react";
 import ApasShell from "../../components/apas-lp/ApasShell";
 import { bindApasCrmForm } from "../../components/apas-lp/bindCrmForm";
+import { startPendingBrochureDownload } from "@/lib/brochureDownload";
 
 const TITLE = "Thank You for Enquiry | 3 BHK Apartments in Kokapet, Hyderabad";
 const STYLES = [
@@ -50,6 +51,7 @@ export default function MyHomeApasThankYou({ html }) {
   const onReady = useCallback(() => {
     bindApasCrmForm();
     startApasBrochureDownload();
+    startPendingBrochureDownload();
 
     document.querySelectorAll(".apas-lp .selldo-eager, .apas-lp .selldo-slot").forEach(function (slot) {
       if (slot.getAttribute("data-loaded") === "1") return;

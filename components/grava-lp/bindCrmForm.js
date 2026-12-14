@@ -119,10 +119,10 @@ export function bindGravaCrmForm() {
         const rejected = Array.isArray(selldoError) && selldoError.length > 0;
         if (crmRes.ok && !rejected) {
           if (isBrochure) {
-            finishBrochureLead(BROCHURE_HREF, BROCHURE_NAME);
+            finishBrochureLead(BROCHURE_HREF, BROCHURE_NAME, "/my-home-grava-lp/thank-you");
             return;
           }
-          window.location.assign(thankYouHref());
+          window.location.assign(thankYouHref("/my-home-grava-lp/thank-you"));
           return;
         }
         if (leadOk && !crmRes.ok) {
