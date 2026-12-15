@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { ArrowLeft, ArrowRight, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Play } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Keyboard, A11y, Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -58,6 +58,108 @@ function videoFancyboxAttrs(src, type) {
   if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(src)) return { "data-type": "html5video" };
   // Fall back to the CMS-provided type (e.g. a real iframe embed / Matterport tour).
   return type ? { "data-type": type } : {};
+}
+
+// Tabs labelled "Model Flat …" are grouped into one dropdown instead of
+// being shown one after another as separate tab buttons.
+const isModelFlatTab = (tab) => /model\s*flat/i.test(tab?.label || "");
+
+const tabButtonBase = `inline-flex items-center justify-center transition-colors duration-300
+  h-[44px] sm:h-[50px] lg:h-[2.76vw]
+  px-[18px] sm:px-[22px] lg:px-[1.354vw]
+  min-w-[120px] sm:min-w-[140px] lg:min-w-[7.083vw]
+  text-[14px] sm:text-[16px] lg:text-[0.938vw]`;
+
+const tabButtonState = (isActive) =>
+  isActive
+    ? "bg-white text-[#333]"
+    : "bg-transparent text-white border-[0.7px] border-white hover:bg-white/10";
+
+function ModelFlatDropdown({ tabs, activeTab, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const activeFlat = tabs.find((t) => t.key === activeTab);
+  const isActive = !!activeFlat;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={isActive}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`${tabButtonBase} gap-[10px] lg:gap-[0.625vw] ${tabButtonState(isActive)}`}
+        style={{
+          fontFamily: "Montserrat, sans-serif",
+          fontWeight: isActive ? 600 : 400,
+        }}
+      >
+        <span className="capitalize whitespace-nowrap">
+          {activeFlat ? activeFlat.label : "Model Flats"}
+        </span>
+        <ChevronDown
+          className={`w-[16px] h-[16px] lg:w-[1.042vw] lg:h-[1.042vw] transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Model flats"
+          className="absolute left-0 top-full z-[20] mt-[6px] lg:mt-[0.313vw] min-w-full
+                     bg-[#2a2828] border-[0.7px] border-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+        >
+          {tabs.map((tab) => {
+            const selected = tab.key === activeTab;
+            return (
+              <li key={tab.key} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(tab.key);
+                    setOpen(false);
+                  }}
+                  className={`block w-full text-left whitespace-nowrap capitalize transition-colors duration-200
+                              px-[18px] sm:px-[22px] lg:px-[1.354vw]
+                              py-[12px] lg:py-[0.729vw]
+                              text-[14px] sm:text-[16px] lg:text-[0.938vw]
+                              ${selected ? "bg-white text-[#333]" : "text-white hover:bg-white/10"}`}
+                  style={{
+                    fontFamily: "Montserrat, sans-serif",
+                    fontWeight: selected ? 600 : 400,
+                  }}
+                >
+                  {tab.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 export default function ProjectGallery({
@@ -151,6 +253,9 @@ export default function ProjectGallery({
     }
   }, [activeTab]);
 
+  const modelFlatTabs = tabs.filter(isModelFlatTab);
+  const useModelFlatDropdown = modelFlatTabs.length > 1;
+
   const handleTabChange = (key) => {
     if (key !== activeTab) setActiveTab(key);
   };
@@ -236,11 +341,24 @@ export default function ProjectGallery({
         {/* Tabs */}
         <div
           ref={tabsRef}
-          className="mt-[28px] lg:mt-[2.708vw] flex flex-wrap items-center justify-center gap-[12px] sm:gap-[16px] lg:gap-[1.094vw]"
+          className="relative z-[10] mt-[28px] lg:mt-[2.708vw] flex flex-wrap items-center justify-center gap-[12px] sm:gap-[16px] lg:gap-[1.094vw]"
           role="tablist"
           aria-label="Gallery types"
         >
           {tabs.map((tab) => {
+            // Two or more "Model Flat" tabs collapse into one dropdown,
+            // placed where the first of them would have been.
+            if (useModelFlatDropdown && isModelFlatTab(tab)) {
+              if (tab.key !== modelFlatTabs[0].key) return null;
+              return (
+                <ModelFlatDropdown
+                  key="model-flats"
+                  tabs={modelFlatTabs}
+                  activeTab={activeTab}
+                  onSelect={handleTabChange}
+                />
+              );
+            }
             const isActive = tab.key === activeTab;
             return (
               <button
@@ -249,16 +367,7 @@ export default function ProjectGallery({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleTabChange(tab.key)}
-                className={`inline-flex items-center justify-center transition-colors duration-300
-                            h-[44px] sm:h-[50px] lg:h-[2.76vw]
-                            px-[18px] sm:px-[22px] lg:px-[1.354vw]
-                            min-w-[120px] sm:min-w-[140px] lg:min-w-[7.083vw]
-                            text-[14px] sm:text-[16px] lg:text-[0.938vw]
-                            ${
-                              isActive
-                                ? "bg-white text-[#333]"
-                                : "bg-transparent text-white border-[0.7px] border-white hover:bg-white/10"
-                            }`}
+                className={`${tabButtonBase} ${tabButtonState(isActive)}`}
                 style={{
                   fontFamily: "Montserrat, sans-serif",
                   fontWeight: isActive ? 600 : 400,
