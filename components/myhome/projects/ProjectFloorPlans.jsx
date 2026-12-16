@@ -208,6 +208,12 @@ export default function ProjectFloorPlans({
   };
 
   const renderCard = (plan, idx) => {
+    // `label` is optional in the CMS: join only the parts that are filled in,
+    // so an empty label never shows up as "null".
+    const planTitle = [plan.bhk, plan.label]
+      .map((v) => (v == null ? "" : String(v).trim()))
+      .filter((v) => v && v !== "null")
+      .join(" — ");
     const card = (
       <div
         className="relative w-full aspect-[785/620] rounded-[12px] bg-[#f2f2f2]
@@ -244,7 +250,7 @@ export default function ProjectFloorPlans({
         <div className="mt-[14px] sm:mt-[20px] lg:mt-[1.667vw] relative w-full h-[calc(100%-58px)] sm:h-[calc(100%-72px)] lg:h-[calc(100%-4.323vw)]">
           <Image
             src={plan.image}
-            alt={`${plan.bhk} ${plan.label}`}
+            alt={planTitle}
             fill
             sizes="(min-width:1024px) 41vw, (min-width:640px) 70vw, 95vw"
             className={`object-contain object-center select-none transition-[filter] duration-500 ease-out ${
@@ -263,10 +269,10 @@ export default function ProjectFloorPlans({
           href="javascript:void(0)"
           data-src={plan.image}
           data-fancybox={`floor-plans-${activeTab}`}
-          data-caption={`${plan.bhk} — ${plan.label}`}
+          data-caption={planTitle}
           rel="nofollow"
           className="block cursor-zoom-in"
-          aria-label={`Open ${plan.bhk} ${plan.label} floor plan`}
+          aria-label={`Open ${planTitle} floor plan`}
         >
           {card}
         </a>
