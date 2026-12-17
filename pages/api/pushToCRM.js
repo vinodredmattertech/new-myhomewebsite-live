@@ -78,6 +78,33 @@ async function getProjectCrmIds(slug) {
   }
 }
 
+/**
+ * Did Sell.Do actually take the lead?
+ *
+ * Sell.Do answers 200 with an `error` list even when it saved the lead, e.g.
+ *   "Lead is saved successfully but, Email(x) is already associated with lead #n"
+ *   "Lead is saved successfully but, Invalid primary phone - +91…"
+ *   "You cannot add more than 10 secondary phones, Secondary phones is invalid"
+ * Those all carry a `sell_do_lead_id`, so the enquiry is on a lead — treat them
+ * as accepted (the messages are kept as `warnings` for the log).
+ *
+ * "Lead creation is currently in progress" means the same person's previous
+ * submit is still being created, so that is accepted too. Only a response with
+ * an error and no lead id at all (e.g. "The email and phone number are not
+ * found/valid") is a real rejection.
+ */
+function selldoOutcome(data) {
+  if (!data || typeof data !== "object") return { accepted: true, warnings: [] };
+  const raw = data.error;
+  const warnings = (Array.isArray(raw) ? raw : raw ? [raw] : [])
+    .map((e) => String(e))
+    .filter(Boolean);
+  const leadId = String(data.sell_do_lead_id || "").trim();
+  const inProgress = warnings.some((w) => /in progress/i.test(w));
+  const accepted = !!leadId || warnings.length === 0 || inProgress;
+  return { accepted, warnings, leadId };
+}
+
 /** Sell.Do rejects spaced/dashed numbers — keep digits and a leading `+`. */
 function normalisePhone(phone = "") {
   const trimmed = String(phone).trim();
@@ -203,16 +230,27 @@ export default async function handler(req, res) {
         .json({ message: "Failed to push lead to Sell.Do", error: data });
     }
 
+    const { accepted, warnings, leadId } = selldoOutcome(data);
+
     apiLog({
       event: "pushed",
       status: response.status,
+      accepted,
       name, phone, email,
       projectSlug, projectId, srd, source, sub_source,
       formSource: FormSource || formSource || null,
       payload: sentPayload,
       response: data,
     });
-    return res.status(201).json({ message: "Lead pushed to Sell.Do", data });
+    return res.status(201).json({
+      message: accepted
+        ? "Lead pushed to Sell.Do"
+        : "Sell.Do did not create a lead",
+      accepted,
+      leadId: leadId || null,
+      warnings,
+      data,
+    });
   } catch (error) {
     const reason = error.name === "AbortError" ? "timeout" : error.message;
     console.error("[selldo] push error:", reason, {

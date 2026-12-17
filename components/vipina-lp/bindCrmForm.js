@@ -113,8 +113,9 @@ export function bindVipinaCrmForm() {
           submitLead(payload),
         ]);
         const body = crmRes.ok ? await crmRes.json().catch(() => ({})) : {};
-        const selldoError = body?.data?.error || body?.error;
-        const rejected = Array.isArray(selldoError) && selldoError.length > 0;
+        // The API decides: Sell.Do often saves a lead but still lists notes
+        // like "already associated with lead #…" — those are not rejections.
+        const rejected = body?.accepted === false;
         if (crmRes.ok && !rejected) {
           if (isBrochure) {
             finishBrochureLead(BROCHURE_HREF, BROCHURE_NAME, THANK_YOU_PATH);
