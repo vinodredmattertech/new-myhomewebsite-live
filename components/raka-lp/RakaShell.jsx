@@ -682,6 +682,13 @@ const PAGE_STYLE = `
     opacity: 0.7;
     cursor: wait;
   }
+  /* Popup forms sit on white (.modal-content and its .fform are both
+     white), so the white consent text was invisible there. */
+  .raka-lp .modal-content .raka-lead-consent,
+  .raka-lp .modal-content .raka-lead-consent span,
+  .raka-lp .modal-content .raka-lead-dial {
+    color: #333 !important;
+  }
 `;
 
 export default function RakaShell({ title, canonical, styles, html, onReady }) {

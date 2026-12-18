@@ -270,7 +270,7 @@ export default function LpMobileCtaBar({ projectSlug, projectName, thankYouPath 
                 />
               </div>
               <label className="lp-mcta-consent">
-                <input type="checkbox" name="consent" value="yes" />
+                <input type="checkbox" name="consent" value="yes" defaultChecked />
                 <span>
                   I agree to the Privacy Policy and consent to being contacted by call, SMS, email
                   or WhatsApp.

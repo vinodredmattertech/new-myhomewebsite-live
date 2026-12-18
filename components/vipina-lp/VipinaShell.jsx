@@ -430,6 +430,13 @@ const PAGE_STYLE = `
   .vipina-lp .slick-next {
     z-index: 2;
   }
+  /* Light grey placeholders were hard to read on white inputs */
+  .vipina-lp .vipina-lead-form input::placeholder,
+  .vipina-lp .vipina-lead-form textarea::placeholder {
+    color: #6b7280 !important;
+    -webkit-text-fill-color: #6b7280 !important;
+    opacity: 1 !important;
+  }
 `;
 
 export default function VipinaShell({ title, canonical, styles, html, onReady }) {

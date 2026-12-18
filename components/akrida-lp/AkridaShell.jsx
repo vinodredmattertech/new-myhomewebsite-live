@@ -434,6 +434,13 @@ const PAGE_STYLE = `
       box-sizing: border-box;
     }
   }
+  /* Light grey placeholders were hard to read on white inputs */
+  .akrida-lp .akrida-lead-form input::placeholder,
+  .akrida-lp .akrida-lead-form textarea::placeholder {
+    color: #6b7280 !important;
+    -webkit-text-fill-color: #6b7280 !important;
+    opacity: 1 !important;
+  }
 `;
 
 export default function AkridaShell({ title, canonical, styles, html, onReady }) {

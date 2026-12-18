@@ -405,6 +405,18 @@ const PAGE_STYLE = `
     display: inline-block;
     line-height: 1.6;
   }
+  /* Light grey placeholders were hard to read on white inputs */
+  .tridasa-lp .tridasa-lead-form input::placeholder,
+  .tridasa-lp .tridasa-lead-form textarea::placeholder {
+    color: #6b7280 !important;
+    -webkit-text-fill-color: #6b7280 !important;
+    opacity: 1 !important;
+  }
+  /* White heading on the light sand form panel was too faint */
+  .tridasa-lp .fform > h2,
+  .tridasa-lp .tridasa-banner-form h2 {
+    color: #1a1a18 !important;
+  }
 `;
 
 export default function TridasaShell({ title, canonical, styles, html, onReady }) {

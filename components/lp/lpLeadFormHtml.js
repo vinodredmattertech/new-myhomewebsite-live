@@ -41,7 +41,7 @@ export function lpLeadFormHtml({ formSource, prefix }) {
     <textarea name="message" placeholder="Your Message*" rows="3" required></textarea>
   </div>
   <label class="${prefix}-lead-consent">
-    <input type="checkbox" name="consent" value="yes" required />
+    <input type="checkbox" name="consent" value="yes" checked required />
     <span>I agree to the Privacy Policy and consent to being contacted by call, SMS, email or WhatsApp.</span>
   </label>
   <div class="${prefix}-lead-status" aria-live="polite"></div>
