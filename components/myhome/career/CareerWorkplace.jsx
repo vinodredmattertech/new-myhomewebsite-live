@@ -1,11 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { registerGsap } from "@/lib/gsapSetup";
 import { Play, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, A11y, Autoplay } from "swiper/modules";
+import "swiper/css";
 import { mediaUrl } from "@/lib/strapi";
+import useFancybox from "@/components/common/useFancybox";
 
 const RED = "#ef493d";
 const TARTUFFO =
@@ -43,7 +47,8 @@ function normaliseCard(raw, idx) {
  * Layout mirrors the Figma design: a vertical "Inside My Home" side-label, a
  * centred serif heading, a wide featured image with a circular play button, a
  * single bordered filter bar (the active tab filled red, "All" prefixed with a
- * check) and a 4-up row of tall photo cards with side navigation arrows.
+ * check) and a 2-row photo slider (7s autoplay + Fancybox lightbox) with side
+ * navigation arrows.
  *
  * Driven entirely by the `workplace` component on the Career single type —
  * nothing is invented locally, so an empty CMS section renders no tabs and no
@@ -88,73 +93,53 @@ export default function CareerWorkplace({ section }) {
     return items.filter((i) => i.category === active || i.category === "all");
   }, [items, active, tabs]);
 
+  // Desktop shows 4 columns. With 4 or fewer cards, keep a single row so
+  // they sit side-by-side (no half-empty 2×2). With more, stack in pairs.
+  const DESKTOP_COLUMNS = 4;
+  const perColumn = visible.length > DESKTOP_COLUMNS ? 2 : 1;
+  const columns = useMemo(() => {
+    const cols = [];
+    for (let i = 0; i < visible.length; i += perColumn) {
+      cols.push(visible.slice(i, i + perColumn));
+    }
+    return cols;
+  }, [visible, perColumn]);
+
+  // Arrows when there are more columns than the desktop view shows.
+  const showArrows = columns.length > DESKTOP_COLUMNS;
+
   const rootRef = useRef(null);
-  const trackRef = useRef(null);
-  const scrollByCards = (dir) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const amount = el.clientWidth * 0.9 * (dir === "next" ? 1 : -1);
-    el.scrollBy({ left: amount, behavior: "smooth" });
+  const swiperRef = useRef(null);
+  const [fancyboxRoot] = useFancybox();
+  const attachRoot = (el) => {
+    rootRef.current = el;
+    fancyboxRoot(el);
   };
-
-  // Is there anywhere to scroll to? The row is a plain overflow-x track, so
-  // this is measured (content wider than its viewport) rather than derived
-  // from a card count — the card count that fills a row differs per
-  // breakpoint (4-up on desktop, ~1 on mobile), and a filter tab that
-  // matches only a few cards leaves nothing to scroll. Re-runs on every
-  // change of `visible`, so switching tabs re-evaluates it.
-  const [canScroll, setCanScroll] = useState(false);
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return undefined;
-    // 1px of slack: sub-pixel layout rounding can leave scrollWidth a
-    // hair above clientWidth with nothing actually clipped.
-    const measure = () => setCanScroll(el.scrollWidth - el.clientWidth > 1);
-    measure();
-    const ro =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    ro?.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [visible]);
-
-  // A tab change swaps the card set underneath a track that keeps whatever
-  // scroll offset the previous tab was left at, so the new tab would open
-  // part-way along its row — or past its end, when the new tab has fewer
-  // cards. Send it back to the first card.
-  //
-  // `scroll-smooth` on the track would animate that jump; it is suspended
-  // for the reset so the row is already at the start as the new cards
-  // appear, rather than gliding there afterwards.
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const previous = el.style.scrollBehavior;
-    el.style.scrollBehavior = "auto";
-    el.scrollLeft = 0;
-    el.style.scrollBehavior = previous;
-  }, [active]);
 
   useGSAP(
     () => {
       registerGsap();
       gsap.registerPlugin(ScrollTrigger);
-      const targets = rootRef.current?.querySelectorAll("[data-reveal]");
-      if (targets?.length) {
-        gsap.from(targets, {
-          y: 40,
-          autoAlpha: 0,
-          duration: 1,
-          stagger: 0.1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: rootRef.current, start: "top 82%" },
-        });
-      }
+      const root = rootRef.current;
+      const targets = root?.querySelectorAll("[data-reveal]");
+      if (!targets?.length) return undefined;
+      // Motion only — do not toggle opacity/visibility (that left the gallery
+      // stuck hidden when ScrollTrigger did not fire after the Swiper mount).
+      gsap.from(targets, {
+        y: 28,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: "expo.out",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: root,
+          start: "top 90%",
+          toggleActions: "play none none none",
+        },
+      });
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     },
-    { scope: rootRef }
+    { scope: rootRef, dependencies: [visible.length] }
   );
 
   // Nothing authored for this section at all — render nothing rather than a
@@ -163,7 +148,7 @@ export default function CareerWorkplace({ section }) {
 
   return (
     <section
-      ref={rootRef}
+      ref={attachRoot}
       data-section="career-workplace"
       className="relative w-full overflow-hidden bg-white text-[#333]
                  pt-[30px] pb-[26px] lg:pt-[3.646vw] lg:pb-[5.208vw]"
@@ -275,73 +260,114 @@ export default function CareerWorkplace({ section }) {
         </div>
       )}
 
-      {/* Cards row */}
-      {visible.length > 0 && (
+      {/* Cards slider — 2 rows, 7s autoplay, lightbox; clipped so peeks never spill */}
+      {columns.length > 0 && (
         <div data-reveal className="relative mt-[36px] lg:mt-[3.125vw] px-5 md:px-10 lg:px-[7.865vw]">
-          {canScroll && (
-            <>
-              <button
-                type="button"
-                onClick={() => scrollByCards("prev")}
-                aria-label="Previous"
-                className="hidden lg:flex absolute z-[5] left-[2.604vw] top-1/2 -translate-y-1/2
-                           items-center justify-center rounded-full border border-black/15 bg-white
-                           w-[3.646vw] h-[3.646vw] text-[#333]
-                           hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors duration-300"
-              >
-                <ChevronLeft className="w-[1.25vw] h-[1.25vw]" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollByCards("next")}
-                aria-label="Next"
-                className="hidden lg:flex absolute z-[5] right-[2.604vw] top-1/2 -translate-y-1/2
-                           items-center justify-center rounded-full border border-black/15 bg-white
-                           w-[3.646vw] h-[3.646vw] text-[#333]
-                           hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors duration-300"
-              >
-                <ChevronRight className="w-[1.25vw] h-[1.25vw]" strokeWidth={1.5} />
-              </button>
-            </>
-          )}
-
-          <div
-            ref={trackRef}
-            className="flex gap-[18px] lg:gap-[1.823vw] overflow-x-auto scroll-smooth snap-x snap-mandatory pb-[8px]
-                       [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {visible.map((c) => (
-              <article
-                key={c.id}
-                className="snap-start shrink-0 flex flex-col items-center gap-[18px] lg:gap-[1.563vw]
-                           w-[78%] sm:w-[46%] lg:w-[calc((100%-5.469vw)/4)]"
-              >
-                <div className="relative w-full overflow-hidden rounded-[6px] lg:rounded-[0.313vw] aspect-[378/492]">
-                  <Image
-                    src={c.image}
-                    alt={c.title}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 78vw, (max-width: 1024px) 46vw, 20vw"
-                    className="object-cover object-center"
-                  />
-                </div>
-                <p
-                  className="text-center text-[#454545] text-[20px] sm:text-[24px] lg:text-[1.563vw]"
-                  style={{ fontFamily: TARTUFFO, fontWeight: 400 }}
+          <div className="relative lg:px-[4.5vw]">
+            {showArrows && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => swiperRef.current?.slidePrev()}
+                  aria-label="Previous"
+                  className="hidden lg:flex absolute z-[5] left-0 top-1/2 -translate-y-1/2
+                             items-center justify-center rounded-full border border-black/15 bg-white
+                             w-[3.646vw] h-[3.646vw] text-[#333]
+                             hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors duration-300"
                 >
-                  {c.title}
-                </p>
-              </article>
-            ))}
+                  <ChevronLeft className="w-[1.25vw] h-[1.25vw]" strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => swiperRef.current?.slideNext()}
+                  aria-label="Next"
+                  className="hidden lg:flex absolute z-[5] right-0 top-1/2 -translate-y-1/2
+                             items-center justify-center rounded-full border border-black/15 bg-white
+                             w-[3.646vw] h-[3.646vw] text-[#333]
+                             hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors duration-300"
+                >
+                  <ChevronRight className="w-[1.25vw] h-[1.25vw]" strokeWidth={1.5} />
+                </button>
+              </>
+            )}
+
+            <div className="w-full overflow-hidden">
+              <Swiper
+                key={active}
+                modules={[Navigation, A11y, Autoplay]}
+                onSwiper={(s) => {
+                  swiperRef.current = s;
+                  // Re-measure after layout/padding so slides fill the track
+                  // and the next column does not peek beside a short swiper.
+                  requestAnimationFrame(() => {
+                    s.update();
+                    s.slideTo(0, 0);
+                  });
+                }}
+                observer
+                observeParents
+                spaceBetween={18}
+                slidesPerView={1.15}
+                loop={columns.length > 4}
+                autoplay={{
+                  delay: 7000,
+                  disableOnInteraction: false,
+                  pauseOnMouseEnter: true,
+                }}
+                breakpoints={{
+                  640: { slidesPerView: 2, spaceBetween: 18 },
+                  1024: { slidesPerView: 4, spaceBetween: 28 },
+                }}
+                className="w-full"
+              >
+                {columns.map((col, colIndex) => (
+                  <SwiperSlide key={`${active}-col-${colIndex}`} className="!h-auto">
+                    <div className="flex h-full flex-col gap-[18px] lg:gap-[1.823vw]">
+                      {col.map((c) => (
+                        <article
+                          key={c.id}
+                          className="group flex flex-col items-center gap-[18px] lg:gap-[1.563vw]"
+                        >
+                          <div className="relative w-full overflow-hidden rounded-[6px] lg:rounded-[0.313vw] aspect-[378/492] bg-[#f7f7f7]">
+                            <a
+                              href="javascript:void(0)"
+                              data-src={c.image}
+                              data-fancybox={`careers-gallery-${active}`}
+                              data-caption={c.title}
+                              rel="nofollow"
+                              className="absolute inset-0 z-[1] cursor-zoom-in"
+                              aria-label={`View ${c.title || "photo"}`}
+                            >
+                              <Image
+                                src={c.image}
+                                alt={c.title}
+                                fill
+                                unoptimized
+                                sizes="(max-width: 640px) 78vw, (max-width: 1024px) 46vw, 20vw"
+                                className="object-contain object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                              />
+                            </a>
+                          </div>
+                          <p
+                            className="text-center text-[#454545] text-[20px] sm:text-[24px] lg:text-[1.563vw]"
+                            style={{ fontFamily: TARTUFFO, fontWeight: 400 }}
+                          >
+                            {c.title}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
           </div>
 
-          {/* mobile nav arrows */}
-          {canScroll && (
+          {showArrows && (
             <div className="mt-[20px] flex lg:hidden items-center justify-center gap-[12px]">
               <button
                 type="button"
-                onClick={() => scrollByCards("prev")}
+                onClick={() => swiperRef.current?.slidePrev()}
                 aria-label="Previous"
                 className="inline-flex items-center justify-center rounded-full border border-black/15
                            w-[40px] h-[40px] text-[#333] hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors"
@@ -350,7 +376,7 @@ export default function CareerWorkplace({ section }) {
               </button>
               <button
                 type="button"
-                onClick={() => scrollByCards("next")}
+                onClick={() => swiperRef.current?.slideNext()}
                 aria-label="Next"
                 className="inline-flex items-center justify-center rounded-full border border-black/15
                            w-[40px] h-[40px] text-[#333] hover:bg-[#ef493d] hover:border-[#ef493d] hover:text-white transition-colors"

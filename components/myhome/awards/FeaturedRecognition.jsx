@@ -4,11 +4,12 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { registerGsap, splitToWords } from "@/lib/gsapSetup";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, A11y } from "swiper/modules";
+import { Navigation, A11y, Autoplay } from "swiper/modules";
 import { ArrowUpRight } from "lucide-react";
 import "swiper/css";
 import { mediaUrl } from "@/lib/strapi";
 import SectionHeading from "@/components/common/SectionHeading";
+import useFancybox from "@/components/common/useFancybox";
 
 /* Brand accent used across the page. */
 const RED = "#ef493d";
@@ -83,10 +84,10 @@ function ArrowLink({ href, label, light = false }) {
  * • A vertical "Featured Recognition" side label rides the left rail.
  * • The first featured award (else the first award) renders as a large main
  *   card: a wide image alongside a details panel (recognition type + date).
- * • Beneath it, a Swiper slider of the remaining awards, each a tile with an
- *   image, title and date.
- * • When there are more than three slider cards, circular prev/next arrows are
- *   shown on desktop (hidden on mobile, where the slider is swipeable).
+ * • Beneath it, a Swiper slider of the remaining awards in a 2-row layout
+ *   (each slide is a column of up to 2 cards), with autoplay.
+ * • Clicking a slider image opens it in a Fancybox lightbox.
+ * • Prev/next arrows appear when there are more columns than fit on screen.
  *
  * All data is CMS-driven — the `featuredRecognition` section component on the
  * awards-page single type (label + heading + repeatable award cards). The
@@ -114,12 +115,26 @@ export default function FeaturedRecognition({ section }) {
     [items, featured]
   );
 
-  // Arrows only appear on desktop when there are more than three cards.
-  const showArrows = cards.length > 3;
+  // Chunk into columns of 2 so the slider reads as two rows.
+  const columns = useMemo(() => {
+    const cols = [];
+    for (let i = 0; i < cards.length; i += 2) {
+      cols.push(cards.slice(i, i + 2));
+    }
+    return cols;
+  }, [cards]);
+
+  // Arrows when there are more columns than the desktop view shows (3).
+  const showArrows = columns.length > 3;
 
   const rootRef = useRef(null);
   const headingRef = useRef(null);
   const swiperRef = useRef(null);
+  const [fancyboxRoot] = useFancybox();
+  const attachRoot = (el) => {
+    rootRef.current = el;
+    fancyboxRoot(el);
+  };
 
   useGSAP(
     () => {
@@ -141,7 +156,7 @@ export default function FeaturedRecognition({ section }) {
 
   return (
     <section
-      ref={rootRef}
+      ref={attachRoot}
       data-section="featured-recognition"
       className="relative w-full overflow-hidden bg-white text-[#1b1a1a]
                  pt-[44px] pb-[64px] lg:pt-[3.125vw] lg:pb-[5.208vw]"
@@ -286,70 +301,86 @@ export default function FeaturedRecognition({ section }) {
           </div>
         </article>
 
-        {/* ---------------- Recognition slider ---------------- */}
-        {cards.length > 0 && (
+        {/* ---------------- Recognition slider (2 rows + autoplay + lightbox) ---------------- */}
+        {columns.length > 0 && (
           <div className="relative mt-[28px] lg:mt-[2.083vw] overflow-hidden">
             <Swiper
-              modules={[Navigation, A11y]}
+              modules={[Navigation, A11y, Autoplay]}
               onSwiper={(s) => {
                 swiperRef.current = s;
               }}
               spaceBetween={20}
               slidesPerView={1.15}
+              loop={columns.length > 3}
+              autoplay={{
+                delay: 4000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }}
               breakpoints={{
                 640: { slidesPerView: 2, spaceBetween: 22 },
                 1024: { slidesPerView: 3, spaceBetween: 28 },
               }}
               className="!overflow-visible"
             >
-              {cards.map((a) => (
-                <SwiperSlide key={a.key} className="!h-auto">
-                  <article className="group flex h-full flex-col">
-                    <div className="relative w-full aspect-[4/3] overflow-hidden rounded-[12px] lg:rounded-[0.833vw] bg-[#2a2828]">
-                      <Image
-                        src={a.image}
-                        alt={a.title}
-                        fill
-                        unoptimized
-                        sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 85vw"
-                        className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
-                      />
-                      {a.externalUrl && (
-                        <div className="absolute right-[12px] top-[12px] lg:right-[0.8vw] lg:top-[0.8vw]">
-                          <ArrowLink href={a.externalUrl} label={a.title} light />
+              {columns.map((col, colIndex) => (
+                <SwiperSlide key={`col-${colIndex}`} className="!h-auto">
+                  <div className="flex h-full flex-col gap-[20px] lg:gap-[1.458vw]">
+                    {col.map((a) => (
+                      <article key={a.key} className="group flex flex-col">
+                        <div className="relative w-full aspect-[4/3] overflow-hidden rounded-[12px] lg:rounded-[0.833vw] bg-[#2a2828]">
+                          <a
+                            href="javascript:void(0)"
+                            data-src={a.image}
+                            data-fancybox="awards-gallery"
+                            data-caption={a.title}
+                            rel="nofollow"
+                            className="absolute inset-0 z-[1] cursor-zoom-in"
+                            aria-label={`View ${a.title}`}
+                          >
+                            <Image
+                              src={a.image}
+                              alt={a.title}
+                              fill
+                              unoptimized
+                              sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 85vw"
+                              className="object-contain object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                            />
+                          </a>
+                          {a.externalUrl && (
+                            <div className="absolute right-[12px] top-[12px] z-[2] lg:right-[0.8vw] lg:top-[0.8vw]">
+                              <ArrowLink href={a.externalUrl} label={a.title} light />
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
 
-                    <h4
-                      className="mt-[16px] lg:mt-[1.04vw] capitalize text-[#1b1a1a] leading-[1.25]
-                                 text-[18px] sm:text-[20px] lg:text-[1.25vw]"
-                      style={{
-                        fontFamily:
-                          '"Tartuffo_Trial_Regular","Tartuffo Trial","Cormorant Garamond","Playfair Display",serif',
-                      }}
-                    >
-                      {a.title}
-                    </h4>
+                        <h4
+                          className="mt-[16px] lg:mt-[1.04vw] capitalize text-[#1b1a1a] leading-[1.25]
+                                     text-[18px] sm:text-[20px] lg:text-[1.25vw]"
+                          style={{
+                            fontFamily:
+                              '"Tartuffo_Trial_Regular","Tartuffo Trial","Cormorant Garamond","Playfair Display",serif',
+                          }}
+                        >
+                          {a.title}
+                        </h4>
 
-                    {a.publishedDate && (
-                      <span
-                        className="mt-[8px] lg:mt-[0.52vw] font-montserrat text-black/45
-                                   text-[12px] lg:text-[0.78vw]"
-                        style={{ fontFamily: "Montserrat, sans-serif" }}
-                      >
-                        {formatDate(a.publishedDate)}
-                      </span>
-                    )}
-                  </article>
+                        {a.publishedDate && (
+                          <span
+                            className="mt-[8px] lg:mt-[0.52vw] font-montserrat text-black/45
+                                       text-[12px] lg:text-[0.78vw]"
+                            style={{ fontFamily: "Montserrat, sans-serif" }}
+                          >
+                            {formatDate(a.publishedDate)}
+                          </span>
+                        )}
+                      </article>
+                    ))}
+                  </div>
                 </SwiperSlide>
               ))}
             </Swiper>
 
-            {/* Navigation — sits below the cards, aligned to the right edge of
-                the same content column. On desktop the arrows only appear when
-                there are more than three cards; on mobile the slider stays
-                swipeable so they're hidden. */}
             {showArrows && (
               <div className="mt-[26px] lg:mt-[1.823vw] flex items-center gap-[20px] lg:gap-[0.833vw] justify-center ">
                 <button
