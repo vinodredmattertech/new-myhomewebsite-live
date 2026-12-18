@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import AvaliShell from "../../components/avali-lp/AvaliShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindAvaliCrmForm } from "../../components/avali-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -76,13 +77,16 @@ export default function MyHomeAvaliLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <AvaliShell
-      title={TITLE}
-      canonical="/my-home-avali-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <AvaliShell
+        title={TITLE}
+        canonical="/my-home-avali-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-avali" projectName="My Home Avali" thankYouPath="/my-home-avali-lp/thank-you" />
+    </>
   );
 }
 

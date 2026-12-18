@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import UdyanShell from "../../components/udyan-lp/UdyanShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindUdyanCrmForm } from "../../components/udyan-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -83,13 +84,16 @@ export default function MyHomeUdyanLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <UdyanShell
-      title={TITLE}
-      canonical="/my-home-udyan-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <UdyanShell
+        title={TITLE}
+        canonical="/my-home-udyan-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-udyan" projectName="My Home Udyan" thankYouPath="/my-home-udyan-lp/thank-you" />
+    </>
   );
 }
 

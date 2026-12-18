@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import TridasaShell from "../../components/tridasa-lp/TridasaShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindTridasaCrmForm } from "../../components/tridasa-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -72,13 +73,16 @@ export default function TridasaLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <TridasaShell
-      title={TITLE}
-      canonical="/my-home-tridasa-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <TridasaShell
+        title={TITLE}
+        canonical="/my-home-tridasa-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-tridasa" projectName="My Home Tridasa" thankYouPath="/my-home-tridasa-lp/thank-you" />
+    </>
   );
 }
 

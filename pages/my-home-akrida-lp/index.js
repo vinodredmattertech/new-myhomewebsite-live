@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import AkridaShell from "../../components/akrida-lp/AkridaShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindAkridaCrmForm } from "../../components/akrida-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -78,13 +79,16 @@ export default function MyHomeAkridaLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <AkridaShell
-      title={TITLE}
-      canonical="/my-home-akrida-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <AkridaShell
+        title={TITLE}
+        canonical="/my-home-akrida-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-akrida" projectName="My Home Akrida" thankYouPath="/my-home-akrida-lp/thank-you" />
+    </>
   );
 }
 

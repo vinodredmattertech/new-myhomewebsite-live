@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import ApasShell from "../../components/apas-lp/ApasShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindApasCrmForm } from "../../components/apas-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -81,13 +82,16 @@ export default function MyHomeApasLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <ApasShell
-      title={TITLE}
-      canonical="/my-home-apas-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <ApasShell
+        title={TITLE}
+        canonical="/my-home-apas-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-apas" projectName="My Home Apas" thankYouPath="/my-home-apas-lp/thank-you" />
+    </>
   );
 }
 

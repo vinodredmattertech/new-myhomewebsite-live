@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import VipinaShell from "../../components/vipina-lp/VipinaShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindVipinaCrmForm } from "../../components/vipina-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -81,13 +82,16 @@ export default function VipinaLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <VipinaShell
-      title={TITLE}
-      canonical="/my-home-vipina-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <VipinaShell
+        title={TITLE}
+        canonical="/my-home-vipina-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-vipina" projectName="My Home Vipina" thankYouPath="/my-home-vipina-lp/thank-you" />
+    </>
   );
 }
 

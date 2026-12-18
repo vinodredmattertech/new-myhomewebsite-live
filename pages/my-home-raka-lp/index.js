@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import RakaShell from "../../components/raka-lp/RakaShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindRakaCrmForm } from "../../components/raka-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -272,7 +273,12 @@ export default function MyHomeRakaLanding({ html, progress }) {
     };
   }, [progress]);
 
-  return <RakaShell title={TITLE} canonical="/my-home-raka-lp" styles={STYLES} html={html} onReady={onReady} />;
+  return (
+    <>
+      <RakaShell title={TITLE} canonical="/my-home-raka-lp" styles={STYLES} html={html} onReady={onReady} />
+      <LpMobileCtaBar projectSlug="my-home-raka" projectName="My Home Raka" thankYouPath="/my-home-raka-lp/thank-you" />
+    </>
+  );
 }
 
 MyHomeRakaLanding.getLayout = (page) => page;

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import GravaShell from "../../components/grava-lp/GravaShell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindGravaCrmForm } from "../../components/grava-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -81,13 +82,16 @@ export default function MyHomeGravaLanding({ html, progress }) {
   }, [progress]);
 
   return (
-    <GravaShell
-      title={TITLE}
-      canonical="/my-home-grava-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <GravaShell
+        title={TITLE}
+        canonical="/my-home-grava-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-grava" projectName="My Home Grava" thankYouPath="/my-home-grava-lp/thank-you" />
+    </>
   );
 }
 

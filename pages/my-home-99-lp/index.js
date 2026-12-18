@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { useCallback } from "react";
 import MyHome99Shell from "../../components/myhome99-lp/MyHome99Shell";
+import LpMobileCtaBar from "@/components/lp/LpMobileCtaBar";
 import { bindMyHome99CrmForm } from "../../components/myhome99-lp/bindCrmForm";
 import { mountLpProjectStatus } from "@/components/lp/mountLpProjectStatus";
 import { extractProgressImages } from "@/lib/projectProgress";
@@ -74,13 +75,16 @@ export default function MyHome99Landing({ html, progress }) {
   }, [progress]);
 
   return (
-    <MyHome99Shell
-      title={TITLE}
-      canonical="/my-home-99-lp"
-      styles={STYLES}
-      html={html}
-      onReady={onReady}
-    />
+    <>
+      <MyHome99Shell
+        title={TITLE}
+        canonical="/my-home-99-lp"
+        styles={STYLES}
+        html={html}
+        onReady={onReady}
+      />
+      <LpMobileCtaBar projectSlug="my-home-99" projectName="My Home 99" thankYouPath="/my-home-99-lp/thank-you" />
+    </>
   );
 }
 
