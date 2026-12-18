@@ -14,6 +14,23 @@ const CALL_NUMBER = "+919154981691";
 const CALL_LABEL = "+91 91549 81691";
 
 /*
+ * Brand colours per landing page, taken from each LP's own form panel,
+ * call strip and buttons. `call` = CALL NOW, `quote` = GET A QUOTE + submit.
+ */
+const THEMES = {
+  "my-home-avali": { call: "#1a1a18", callText: "#fff", quote: "#cf8e48", quoteText: "#fff" },
+  "my-home-udyan": { call: "#4d897c", callText: "#fff", quote: "#65071b", quoteText: "#fff" },
+  "my-home-grava": { call: "#2a51a3", callText: "#fff", quote: "#e57213", quoteText: "#fff" },
+  "my-home-apas": { call: "#577486", callText: "#fff", quote: "#e57213", quoteText: "#fff" },
+  "my-home-raka": { call: "#004589", callText: "#fff", quote: "#e57213", quoteText: "#fff" },
+  "my-home-akrida": { call: "#2a51a3", callText: "#fff", quote: "#be9466", quoteText: "#fff" },
+  "my-home-99": { call: "#272e65", callText: "#fff", quote: "#d4aa6a", quoteText: "#272e65" },
+  "my-home-tridasa": { call: "#1a1a18", callText: "#fff", quote: "#d9a770", quoteText: "#1a1a18" },
+  "my-home-vipina": { call: "#562e1d", callText: "#fff", quote: "#d0a66a", quoteText: "#1a1a18" },
+};
+const DEFAULT_THEME = THEMES["my-home-avali"];
+
+/*
  * Rendered outside each LP's .xxx-lp root, so page-level LP rules don't reach
  * it. Everything is prefixed `lp-mcta` and forced with !important where the
  * LP stylesheets set globals (fonts, buttons, inputs).
@@ -28,7 +45,7 @@ const STYLE = `
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
       display: flex; gap: 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: #1a1a18;
+      background: var(--lp-mcta-call);
       box-shadow: 0 -4px 16px rgba(0,0,0,0.18);
     }
   }
@@ -38,10 +55,10 @@ const STYLE = `
     font-family: Arial, Helvetica, sans-serif !important; text-decoration: none !important;
     line-height: 1.2; cursor: pointer; padding: 6px 8px;
   }
-  .lp-mcta-call { background: #1a1a18 !important; color: #fff !important; }
-  .lp-mcta-quote { background: #cf8e48 !important; color: #fff !important; }
-  .lp-mcta-bar .lp-mcta-main { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: #fff !important; }
-  .lp-mcta-bar .lp-mcta-sub { font-size: 12px; font-weight: 400; color: #fff !important; opacity: 0.9; margin-top: 2px; }
+  .lp-mcta-call { background: var(--lp-mcta-call) !important; color: var(--lp-mcta-call-text) !important; }
+  .lp-mcta-quote { background: var(--lp-mcta-quote) !important; color: var(--lp-mcta-quote-text) !important; }
+  .lp-mcta-bar .lp-mcta-main { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: inherit !important; }
+  .lp-mcta-bar .lp-mcta-sub { font-size: 12px; font-weight: 400; color: inherit !important; opacity: 0.9; margin-top: 2px; }
 
   /* Chat widget sits at max z-index; tuck it away while the popup is open */
   body.lp-mcta-open #liv-prop-chat-root { display: none !important; }
@@ -59,7 +76,7 @@ const STYLE = `
   @media (min-width: 768px) { .lp-mcta-dialog { border-radius: 14px; } }
   .lp-mcta-dialog h2 {
     margin: 0 32px 4px 0 !important; font-size: 20px !important; font-weight: 700 !important;
-    color: #1a1a18 !important; font-family: Arial, Helvetica, sans-serif !important; letter-spacing: 0.03em;
+    color: var(--lp-mcta-call) !important; font-family: Arial, Helvetica, sans-serif !important; letter-spacing: 0.03em;
   }
   .lp-mcta-dialog .lp-mcta-intro { margin: 0 0 14px !important; font-size: 13px !important; color: #555 !important; }
   .lp-mcta-close {
@@ -89,7 +106,7 @@ const STYLE = `
   .lp-mcta-status { min-height: 18px; font-size: 13px; margin-bottom: 8px; color: #b42318 !important; }
   .lp-mcta-submit {
     width: 100%; padding: 13px 16px; border: 0; border-radius: 6px; cursor: pointer;
-    background: #cf8e48 !important; color: #fff !important; font-size: 16px; font-weight: 700;
+    background: var(--lp-mcta-quote) !important; color: var(--lp-mcta-quote-text) !important; font-size: 16px; font-weight: 700;
     letter-spacing: 0.04em; font-family: Arial, Helvetica, sans-serif !important;
   }
   .lp-mcta-submit:disabled { opacity: 0.7; cursor: wait; }
@@ -102,6 +119,13 @@ const STYLE = `
  * visitor to that project's thank-you page.
  */
 export default function LpMobileCtaBar({ projectSlug, projectName, thankYouPath }) {
+  const theme = THEMES[projectSlug] || DEFAULT_THEME;
+  const themeVars = {
+    "--lp-mcta-call": theme.call,
+    "--lp-mcta-call-text": theme.callText,
+    "--lp-mcta-quote": theme.quote,
+    "--lp-mcta-quote-text": theme.quoteText,
+  };
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -177,7 +201,7 @@ export default function LpMobileCtaBar({ projectSlug, projectName, thankYouPath 
   };
 
   return (
-    <>
+    <div className="lp-mcta-root" style={themeVars}>
       <style dangerouslySetInnerHTML={{ __html: STYLE }} />
       <div className="lp-mcta-bar" role="region" aria-label="Quick actions">
         <a className="lp-mcta-call" href={`tel:${CALL_NUMBER}`}>
@@ -262,6 +286,6 @@ export default function LpMobileCtaBar({ projectSlug, projectName, thankYouPath 
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
