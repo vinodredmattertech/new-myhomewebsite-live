@@ -266,7 +266,6 @@ export default function LpMobileCtaBar({ projectSlug, projectName, thankYouPath 
                   name="message"
                   rows={3}
                   placeholder="Your Message*"
-                  defaultValue={`I'd like a quote for ${projectName}.`}
                 />
               </div>
               <label className="lp-mcta-consent">
