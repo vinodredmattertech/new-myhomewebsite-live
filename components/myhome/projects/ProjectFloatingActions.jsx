@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import { Dialog } from "@headlessui/react";
 import { useForm } from "react-hook-form";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Phone, X } from "lucide-react";
 import { STRAPI_URL, submitLead } from "@/lib/strapi";
 import CountryCodeSelect from "@/components/common/CountryCodeSelect";
 import { dialCodeFor, registerPhone } from "@/lib/phone";
@@ -11,6 +11,10 @@ import { pushToCRM } from "@/lib/crm";
 import ConsentNote from "@/components/common/ConsentNote";
 
 const MESSAGE_ICON = "/assets/myhome/tabler_message-filled.png";
+
+// Sales line for the mobile "Call Us" button on project pages.
+const CALL_NUMBER = "+91 91549 81691";
+const CALL_HREF = "tel:+919154981691";
 
 // Published projects that can receive Sell.Do leads, alphabetical. The CRM
 // route looks the Sell.Do ids up itself, so they are not requested here.
@@ -182,6 +186,20 @@ export default function ProjectFloatingActions({
 
       {/* ===== Mobile: sticky bottom bar ===== */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-[70] flex shadow-[0_-6px_20px_-8px_rgba(0,0,0,0.35)]">
+        {/* Project pages only (they pass projectSlug): a direct call option. */}
+        {projectSlug && (
+          <a
+            href={CALL_HREF}
+            aria-label={`Call us on ${CALL_NUMBER}`}
+            className="flex-1 flex items-center justify-center gap-[8px]
+                       bg-[#333] text-white h-[56px] border-r border-white/20
+                       font-montserrat font-medium capitalize text-[15px]"
+            style={{ fontFamily: "Montserrat, sans-serif" }}
+          >
+            <Phone className="w-[18px] h-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
+            Call Us
+          </a>
+        )}
         <button
           type="button"
           onClick={() => setModalOpen(true)}
