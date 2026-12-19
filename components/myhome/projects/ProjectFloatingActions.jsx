@@ -182,6 +182,30 @@ export default function ProjectFloatingActions({
             Request Site Visit
           </span>
         </button>
+
+        {/* Project pages only: call pill under the site-visit pill, same
+            hover-to-expand behaviour; the label shows the number. */}
+        {projectSlug && (
+          <a
+            href={CALL_HREF}
+            aria-label={`Call us on ${CALL_NUMBER}`}
+            className="group flex items-center overflow-hidden rounded-l-full
+                       bg-[#333] hover:bg-[#1f1f1f] text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]
+                       h-[3.333vw] pl-[1.042vw] pr-[1.042vw]
+                       transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          >
+            <Phone className="w-[1.25vw] h-[1.25vw] shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span
+              className="max-w-0 group-hover:max-w-[14vw] group-hover:ml-[0.625vw]
+                         overflow-hidden whitespace-nowrap
+                         font-montserrat font-medium text-[0.938vw]
+                         transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ fontFamily: "Montserrat, sans-serif" }}
+            >
+              Call Us {CALL_NUMBER}
+            </span>
+          </a>
+        )}
       </div>
 
       {/* ===== Mobile: sticky bottom bar ===== */}
